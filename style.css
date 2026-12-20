@@ -122,3 +122,72 @@ tr.go{cursor:pointer}
 
 .foot{max-width:1280px;margin:0 auto;padding:10px 14px 24px;color:var(--dim);font-size:12px;text-align:center}
 .foot b{color:var(--txt)}
+
+/* ---------- v2: abas sem barra, pódio, celular ---------- */
+.tabs{scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;padding-top:4px;
+  --fl:0px;--fr:0px;mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs.fl{--fl:28px}.tabs.fr{--fr:28px}
+.tab{font-weight:600}
+.tab:hover{transform:translateY(-1px)}
+.tab.on{transform:none}
+.logo svg{filter:drop-shadow(0 0 8px rgba(102,192,244,.55))}
+
+.podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:12px;max-width:760px;width:100%;margin:6px auto 0}
+.pod{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center;min-width:0}
+.pod .av{width:64px;height:64px;border-radius:50%;border-width:3px;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .2s}
+.pod:hover .av{transform:translateY(-4px) scale(1.04)}
+.pod b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.pod .money{font-size:15px}
+.pod .step{width:100%;margin-top:6px;border-radius:10px 10px 4px 4px;display:grid;place-items:center;
+  font-size:26px;font-weight:800;color:rgba(255,255,255,.9);border:1px solid var(--line);border-bottom:none;
+  background:linear-gradient(180deg,rgba(102,192,244,.28),rgba(27,40,56,.6))}
+.p1 .av{width:84px;height:84px;border-color:var(--gold);box-shadow:0 0 0 4px rgba(229,192,123,.18),0 8px 26px rgba(0,0,0,.5)}
+.p2 .av{border-color:var(--silver)} .p3 .av{border-color:var(--bronze)}
+.p1 .step{height:96px;background:linear-gradient(180deg,rgba(229,192,123,.4),rgba(27,40,56,.6));color:var(--gold)}
+.p2 .step{height:70px;color:var(--silver)} .p3 .step{height:52px;color:var(--bronze)}
+.p1 b::before{content:"👑 "}
+
+@media (max-width:700px){
+  body{font-size:13px}
+  .top{flex-wrap:wrap;gap:4px 10px;padding:8px 10px 0}
+  .logo{padding-bottom:2px;font-size:17px}
+  .upd{display:block;margin-left:auto;padding-bottom:2px;font-size:11px}
+  .tabs{order:3;flex:1 1 100%;margin:0 -10px;padding:4px 10px 0}
+  .tab{padding:6px 11px 7px;font-size:12px}
+  main{padding:14px 10px;gap:12px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:10px 12px}
+  .stat b{font-size:19px}
+  .stat span{font-size:10.5px}
+  .podium{gap:8px}
+  .pod .av{width:50px;height:50px}
+  .p1 .av{width:64px;height:64px}
+  .pod b,.pod .money{font-size:12.5px}
+  .p1 .step{height:72px}.p2 .step{height:54px}.p3 .step{height:40px}
+  .pod .step{font-size:20px}
+  td,th{padding:7px 8px}
+  .av{width:28px;height:28px}
+  .bar{min-width:50px}
+  .hero{padding:14px;gap:12px}
+  .hero .av{width:64px;height:64px}
+  .hero h1{font-size:20px}
+  .hero .stats{flex:1 1 100%}
+  .tools{padding:8px 10px}
+  .game{gap:8px}
+  .panel>h2 small{display:none}
+}
+.who{min-width:0}
+@media (max-width:480px){
+  .hide-s{display:none}
+  .who{font-size:12.5px;gap:8px}
+  .rank{width:28px}
+}
+html,body{overflow-x:hidden}
+@media (max-width:480px){
+  td,th{padding:7px 6px;font-size:12px}
+  .cap{width:64px;height:24px}
+  .disc{display:block;margin:0;font-size:10px}
+  .game{font-size:12px;line-height:1.25}
+  .owners img{width:20px;height:20px}
+}

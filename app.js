@@ -31,15 +31,28 @@ async function boot() {
   }).sort((a, b) => b.spent - a.spent);
   $('#upd').textContent = 'Atualizado ' + new Date(D.updated).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   addEventListener('hashchange', route);
+  const tb = $('#tabs');
+  tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tb.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  tb.addEventListener('scroll', fade, { passive: true });
+  addEventListener('resize', fade);
   route();
 }
 
 function tabs(cur) {
-  const t = [`<a class="tab ${cur === '' ? 'on' : ''}" href="#">🏆 Ranking</a>`,
-             `<a class="tab ${cur === 'familia' ? 'on' : ''}" href="#familia">📚 Biblioteca da família</a>`];
+  const t = [`<a class="tab ${cur === '' ? 'on' : ''}" href="#">🏆 <span>Ranking</span></a>`,
+             `<a class="tab ${cur === 'familia' ? 'on' : ''}" href="#familia">📚 <span>Família</span></a>`];
   for (const p of P) t.push(`<a class="tab ${cur === p.steamid ? 'on' : ''}" href="#u/${p.steamid}"><img src="${esc(p.avatar)}" alt="">${esc(p.name)}</a>`);
   $('#tabs').innerHTML = t.join('');
-  $('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const box = $('#tabs'), on = $('#tabs .on');
+  if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+  fade();
+}
+
+// sem barra de rolagem: a roda do mouse rola as abas e as bordas somem num degradê
+function fade() {
+  const b = $('#tabs');
+  b.classList.toggle('fl', b.scrollLeft > 4);
+  b.classList.toggle('fr', b.scrollLeft + b.clientWidth < b.scrollWidth - 4);
 }
 
 function route() {
@@ -60,12 +73,19 @@ function home() {
   const top = [...all].sort((a, b) => b[1] - a[1])[0];
   const max = Math.max(1, ...P.map(p => p.spent));
   const nameOf = id => D.apps[id]?.n || 'App ' + id;
+  const pod = P.filter(p => !p.private).slice(0, 3);
+  const podium = pod.length < 2 ? '' : `<section class="podium">${[1, 0, 2].filter(i => pod[i]).map(i => `
+    <a class="pod p${i + 1}" href="#u/${pod[i].steamid}">
+      <img class="av" src="${esc(pod[i].avatar)}" alt="">
+      <b>${esc(pod[i].name)}</b><span class="money">${brl(pod[i].spent)}</span>
+      <div class="step">${i + 1}º</div>
+    </a>`).join('')}</section>`;
 
   const rows = P.map((p, i) => `
     <tr class="go r${i + 1}" onclick="location.hash='u/${p.steamid}'">
       <td class="rank">${i + 1}</td>
       <td><div class="who"><img class="av" src="${esc(p.avatar)}" alt="">${esc(p.name)}${p.private ? '<span class="tag priv">privado</span>' : ''}</div></td>
-      <td class="num">${p.games.length}</td>
+      <td class="num hide-s">${p.games.length}</td>
       <td class="num hide-m">${hrs(p.mins)}</td>
       <td class="num" style="width:30%"><span class="money">${brl(p.spent)}</span><div class="bar"><i style="width:${p.spent / max * 100}%"></i></div></td>
     </tr>`).join('');
@@ -77,7 +97,7 @@ function home() {
       <div>${esc(nameOf(g.id))}<br><small class="off">${esc(p.name)}</small></div></div></td><td class="num">${hrs(g.m)}</td></tr>`;
   }).join('');
 
-  $('#app').innerHTML = `
+  $('#app').innerHTML = podium + `
     <div class="stats">
       <div class="stat"><span>Gasto total da família</span><b class="money">${brl(total)}</b><i>${P.length} jogadores</i></div>
       <div class="stat"><span>Jogos (com repetidos)</span><b>${owned.toLocaleString('pt-BR')}</b><i>${all.size.toLocaleString('pt-BR')} jogos diferentes</i></div>
@@ -86,7 +106,7 @@ function home() {
     </div>
     <div class="grid2">
       <section class="panel"><h2>🏆 Quem gastou mais <small>clique para ver os jogos</small></h2>
-        <table><thead><tr><th>#</th><th>Jogador</th><th class="num">Jogos</th><th class="num hide-m">Horas</th><th class="num">Gasto estimado</th></tr></thead>
+        <table><thead><tr><th>#</th><th>Jogador</th><th class="num hide-s">Jogos</th><th class="num hide-m">Horas</th><th class="num">Gasto estimado</th></tr></thead>
         <tbody>${rows}</tbody></table></section>
       <section class="panel"><h2>🎮 Jogo favorito de cada um</h2><table><tbody>${fav}</tbody></table></section>
     </div>`;
